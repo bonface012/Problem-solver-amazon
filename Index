@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Problem-Solver Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+    #solution-builder { display: flex; margin: 20px 0; }
+    .tech { padding: 10px; background: #f0f0f0; margin: 5px; cursor: grab; }
+    #drop-zone { border: 2px dashed #ccc; padding: 20px; flex-grow: 1; }
+    #simulator { margin-top: 30px; padding: 20px; background: #f9f9f9; }
+    #flowchart { margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <h1>Tech Problem Solver</h1>
+  
+  <!-- Problem Selector -->
+  <div>
+    <label for="problem">Select a Problem:</label>
+    <select id="problem" onchange="loadProblem()">
+      <option value="counterfeits">Amazon Counterfeits</option>
+      <option value="returns">High Return Rates</option>
+      <option value="delivery">Delivery Delays</option>
+    </select>
+  </div>
+
+  <!-- Solution Builder -->
+  <h3>Build Your Solution:</h3>
+  <div id="solution-builder">
+    <div class="tech" draggable="true" ondragstart="drag(event)" data-tech="blockchain">Blockchain</div>
+    <div class="tech" draggable="true" ondragstart="drag(event)" data-tech="ai">AI</div>
+    <div class="tech" draggable="true" ondragstart="drag(event)" data-tech="iot">IoT Sensors</div>
+    <div id="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">Drag tech here</div>
+  </div>
+
+  <!-- Flowchart -->
+  <div id="flowchart"></div>
+
+  <!-- Simulator -->
+  <div id="simulator">
+    <h3>Simulator</h3>
+    <p>Upload a product image to test counterfeit detection:</p>
+    <input type="file" id="product-image" accept="image/*">
+    <button onclick="scanProduct()">Scan Product</button>
+    <div id="result" style="margin-top: 10px;"></div>
+  </div>
+
+  <script>
+    // Load problem stats
+    function loadProblem() {
+      const problem = document.getElementById("problem").value;
+      const stats = {
+        counterfeits: "42% of shoppers worry about fake products (Statista, 2023).",
+        returns: "Amazon's return rate is ~16%, costing billions yearly.",
+        delivery: "Late deliveries increase customer churn by 30%."
+      };
+      alert(`Selected Problem: ${problem}\n\n${stats[problem]}`);
+    }
+
+    // Drag-and-drop logic
+    function allowDrop(e) { e.preventDefault(); }
+    function drag(e) { e.dataTransfer.setData("tech", e.target.dataset.tech); }
+    function drop(e) {
+      e.preventDefault();
+      const tech = e.dataTransfer.getData("tech");
+      e.target.innerHTML += `<div class="tech">${tech}</div>`;
+      updateFlowchart();
+    }
+
+    // Update Mermaid flowchart
+    function updateFlowchart() {
+      const flowchart = `
+        graph TD
+          A[Problem: ${document.getElementById("problem").value}] --> B[Solution: Blockchain + AI]
+          B --> C[Scan Product]
+          C --> D{Authentic?}
+          D -->|Yes| E[Approve Seller]
+          D -->|No| F[Flag for Review]
+      `;
+      document.getElementById("flowchart").innerHTML = `<div class="mermaid">${flowchart}</div>`;
+      mermaid.init();
+    }
+
+    // Mock AI scan
+    function scanProduct() {
+      const fileInput = document.getElementById("product-image");
+      if (!fileInput.files[0]) {
+        alert("Upload an image first!");
+        return;
+      }
+      // Simulate AI analysis (random result for demo)
+      const isFake = Math.random() > 0.5;
+      document.getElementById("result").innerHTML = isFake 
+        ? "🚨 <b>Fake detected!</b> AI flagged inconsistencies." 
+        : "✅ <b>Authentic!</b> Blockchain verification passed.";
+    }
+  </script>
+</body>
+</html>
